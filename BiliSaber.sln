@@ -1,0 +1,30 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "BiliSaber.Core", "Core\BiliSaber.Core.csproj", "{DD29C734-BBB4-4130-962A-4722EB8158A1}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "BiliSaber.Plugin", "Plugin\BiliSaber.Plugin.csproj", "{1D918594-387D-4116-A5ED-7BF3305E8D62}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "BiliSaber.Tests", "Tests\BiliSaber.Tests.csproj", "{213047F8-791C-429A-B49B-C174936E458D}"
+EndProject
+Global
+    GlobalSection(SolutionConfigurationPlatforms) = preSolution
+        Debug|Any CPU = Debug|Any CPU
+        Release|Any CPU = Release|Any CPU
+    EndGlobalSection
+    GlobalSection(ProjectConfigurationPlatforms) = postSolution
+        {DD29C734-BBB4-4130-962A-4722EB8158A1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {DD29C734-BBB4-4130-962A-4722EB8158A1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {DD29C734-BBB4-4130-962A-4722EB8158A1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+        {DD29C734-BBB4-4130-962A-4722EB8158A1}.Release|Any CPU.Build.0 = Release|Any CPU
+        {1D918594-387D-4116-A5ED-7BF3305E8D62}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {1D918594-387D-4116-A5ED-7BF3305E8D62}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {1D918594-387D-4116-A5ED-7BF3305E8D62}.Release|Any CPU.ActiveCfg = Release|Any CPU
+        {1D918594-387D-4116-A5ED-7BF3305E8D62}.Release|Any CPU.Build.0 = Release|Any CPU
+        {213047F8-791C-429A-B49B-C174936E458D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {213047F8-791C-429A-B49B-C174936E458D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {213047F8-791C-429A-B49B-C174936E458D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+        {213047F8-791C-429A-B49B-C174936E458D}.Release|Any CPU.Build.0 = Release|Any CPU
+    EndGlobalSection
+EndGlobal

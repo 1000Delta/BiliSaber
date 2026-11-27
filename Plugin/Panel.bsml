@@ -1,0 +1,15 @@
+<vertical spacing="1" pad="3">
+  <text id="heading" text="BiliSaber · 直播弹幕" font-size="4"/>
+  <text id="chat" text="" font-size="3.5" align="Left" preferred-height="37"/>
+  <text id="notice" text="" font-size="2.5"/>
+  <vertical id="editor" spacing="1">
+    <horizontal spacing="1">
+      <button text="~reply-one" on-click="reply-one" font-size="2.5"/>
+      <button text="~reply-two" on-click="reply-two" font-size="2.5"/>
+      <button text="~reply-three" on-click="reply-three" font-size="2.5"/>
+    </horizontal>
+    <string-setting text="编辑草稿" value="draft" apply-on-change="true" bind-value="true"/>
+    <text id="draft-preview" text="" font-size="3"/>
+    <horizontal><button text="发送弹幕" on-click="send" interactable="~can-send"/><button text="清空草稿" on-click="clear"/></horizontal>
+  </vertical>
+</vertical>

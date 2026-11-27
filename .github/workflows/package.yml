@@ -1,0 +1,42 @@
+name: Package BiliSaber
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check out Beat Saber 1.40.8 compile-only references
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: beat-forge/beatsaber-stripped
+          ref: 1e0c733914698d3a7932b7a88f7f8bd5eb74903a
+          path: .ci-deps/game-references
+          persist-credentials: false
+      - name: Set up .NET SDK
+        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: '6.0.428'
+      - name: Build, check and package the plugin
+        shell: pwsh
+        run: |
+          '{"sdk":{"version":"6.0.428","rollForward":"disable"}}' | Set-Content -LiteralPath global.json
+          $refs = Join-Path $env:GITHUB_WORKSPACE '.ci-deps/game-references'
+          ./ci/prepare-references.ps1 -GameReferences $refs
+          ./build.ps1 -GameDir $refs -CompileOnlyReferences
+      - name: Upload ZIP as a workflow artifact
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: BiliSaber-BeatSaber-1.40.8
+          path: dist/BiliSaber-*-bs1.40.8.zip
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,39 @@
+<vertical id="management-root" spacing="1" pad="0" horizontal-fit="Unconstrained" vertical-fit="Unconstrained">
+  <button text="返回 Mod 列表" on-click="back-to-mods" preferred-height="6" min-height="6"/>
+  <horizontal id="management-tabs" spacing="1" preferred-height="7" min-height="7" horizontal-fit="Unconstrained">
+    <button text="账号" on-click="account-page" preferred-width="20" min-width="0" flexible-width="1"/>
+    <button text="弹幕" on-click="messages-page" preferred-width="20" min-width="0" flexible-width="1"/>
+    <button text="快捷回复" on-click="presets-page" preferred-width="24" min-width="0" flexible-width="1"/>
+  </horizontal>
+  <vertical id="account-page" spacing="1" horizontal-fit="Unconstrained" vertical-fit="Unconstrained">
+    <text id="current-user-info" text="~account-info" font-size="2.8" align="Left" preferred-height="17" min-height="17"/>
+    <text text="~setup-status" font-size="2.4" preferred-height="6"/>
+    <text text="~setup-feedback" font-size="2.4" preferred-height="7"/>
+    <horizontal id="account-actions" spacing="1" preferred-height="7" horizontal-fit="Unconstrained">
+      <button text="扫码登录" on-click="login" interactable="~can-login" preferred-width="28" min-width="0" flexible-width="1"/>
+      <button text="取消扫码" on-click="cancel-login" interactable="~can-cancel-login" preferred-width="28" min-width="0" flexible-width="1"/>
+    </horizontal>
+    <button text="退出账号" on-click="logout" interactable="~can-logout" preferred-height="7"/>
+    <text text="登录时投屏窗口只显示二维码。离开此页或取消后隐藏。" font-size="2.3" preferred-height="8"/>
+  </vertical>
+  <vertical id="messages-page" spacing="1" horizontal-fit="Unconstrained" vertical-fit="Unconstrained">
+    <toggle-setting text="打歌时显示弹幕" value="show-during-gameplay" apply-on-change="true" preferred-height="7"/>
+    <text id="management-history" text="" font-size="2.5" align="Left" preferred-height="21" min-height="21"/>
+    <string-setting text="编辑草稿" value="draft" apply-on-change="true" bind-value="true" preferred-height="8"/>
+    <text text="~draft-preview" font-size="2.4" preferred-height="7"/>
+    <horizontal id="message-actions" spacing="1" preferred-height="7" horizontal-fit="Unconstrained">
+      <button text="发送" on-click="send" interactable="~can-send" preferred-width="20" min-width="0" flexible-width="1"/>
+      <button text="粘贴" on-click="paste" preferred-width="20" min-width="0" flexible-width="1"/>
+      <button text="清空" on-click="clear" preferred-width="20" min-width="0" flexible-width="1"/>
+    </horizontal>
+    <text text="~send-feedback" font-size="2.4" preferred-height="7"/>
+  </vertical>
+  <vertical id="presets-page" spacing="2" horizontal-fit="Unconstrained" vertical-fit="Unconstrained">
+    <text text="快捷回复" font-size="3" preferred-height="5"/>
+    <string-setting text="回复 1" value="preset-one" apply-on-change="true" preferred-height="8"/>
+    <string-setting text="回复 2" value="preset-two" apply-on-change="true" preferred-height="8"/>
+    <string-setting text="回复 3" value="preset-three" apply-on-change="true" preferred-height="8"/>
+    <button text="保存快捷回复" on-click="save-replies" preferred-height="7"/>
+    <text text="暂停或选歌时，选择快捷回复后点击发送。" font-size="2.4" preferred-height="8"/>
+  </vertical>
+</vertical>
