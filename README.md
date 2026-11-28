@@ -24,7 +24,9 @@ Beat Saber 1.40.8 的 B站直播弹幕插件，当前版本为 **0.3.7**。从�
 
 ## GitHub Actions 打包
 
-在 **Actions → Package BiliSaber → Run workflow** 手动运行。工作流用固定版本的 Beat Saber 1.40.8 编译引用、BSIPA 和 BSML 构建并运行检查。运行完成后，从 **Artifacts** 下载 ZIP。归档里只有插件 DLL 和第三方声明文件。
+在 **Actions → Package BiliSaber → Run workflow** 手动运行。工作流用固定版本的 Beat Saber 1.40.8 编译引用、BSIPA 和 BSML 构建并运行检查。从 **Artifacts** 下载 ZIP 和 SHA-256 校验文件。归档里只有插件 DLL 和第三方声明文件。
+
+在 `main` 上运行并勾选发布选项时，Actions 会发布该次构建的 ZIP 和校验文件。发布前把 `RELEASE.md` 首行和插件清单更新为同一个版本。
 
 ## 收发与登录状态
 

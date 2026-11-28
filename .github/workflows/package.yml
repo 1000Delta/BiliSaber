@@ -2,6 +2,11 @@ name: Package BiliSaber
 
 on:
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: Publish the verified package to GitHub Releases
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -33,10 +38,62 @@ jobs:
           $refs = Join-Path $env:GITHUB_WORKSPACE '.ci-deps/game-references'
           ./ci/prepare-references.ps1 -GameReferences $refs
           ./build.ps1 -GameDir $refs -CompileOnlyReferences
-      - name: Upload ZIP as a workflow artifact
+          $manifest = Get-Content -LiteralPath 'Plugin/manifest.json' -Raw | ConvertFrom-Json
+          $name = "BiliSaber-$($manifest.version)-bs$($manifest.gameVersion).zip"
+          $hash = (Get-FileHash -LiteralPath "dist/$name" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $name" | Set-Content -LiteralPath 'dist/SHA256SUMS.txt' -Encoding ascii
+      - name: Upload verified package
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: BiliSaber-BeatSaber-1.40.8
-          path: dist/BiliSaber-*-bs1.40.8.zip
+          path: |
+            dist/BiliSaber-*-bs1.40.8.zip
+            dist/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 14
+
+  publish:
+    if: inputs.publish_release && github.ref == 'refs/heads/main' && github.repository == '1000Delta/BiliSaber'
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency: bilisaber-release
+    permissions:
+      contents: write
+    steps:
+      - name: Check out release notes and manifest
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Fetch packages built by this run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: BiliSaber-BeatSaber-1.40.8
+          path: release-assets
+      - name: Verify and publish the package
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          version=$(jq -er '.version' Plugin/manifest.json)
+          game_version=$(jq -er '.gameVersion' Plugin/manifest.json)
+          tag="v${version}"
+          asset="BiliSaber-${version}-bs${game_version}.zip"
+          test "$(head -n 1 RELEASE.md)" = "# BiliSaber $tag"
+          test "$(find release-assets -maxdepth 1 -type f | wc -l)" -eq 2
+          test -f "release-assets/$asset"
+          (cd release-assets && sha256sum --strict --check SHA256SUMS.txt)
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "Release $tag already exists." >&2
+            exit 1
+          fi
+          existing_tag=$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq '.object.sha' 2>/dev/null || true)
+          if [[ -n "$existing_tag" && "$existing_tag" != "$GITHUB_SHA" ]]; then
+            echo "$tag is already assigned to a different commit." >&2
+            exit 1
+          fi
+          gh release create "$tag" "release-assets/$asset" release-assets/SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --title "BiliSaber $version · Beat Saber $game_version" \
+            --notes-file RELEASE.md --latest
