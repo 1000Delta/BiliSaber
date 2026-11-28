@@ -89,7 +89,8 @@ jobs:
             echo "Release $tag already exists." >&2
             exit 1
           fi
-          existing_tag=$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq '.object.sha' 2>/dev/null || true)
+          existing_tag=$(gh api "repos/$GH_REPO/git/matching-refs/tags/$tag" \
+            --jq ".[] | select(.ref == \"refs/tags/$tag\") | .object.sha")
           if [[ -n "$existing_tag" && "$existing_tag" != "$GITHUB_SHA" ]]; then
             echo "$tag is already assigned to a different commit." >&2
             exit 1
