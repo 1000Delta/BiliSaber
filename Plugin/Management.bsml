@@ -1,9 +1,10 @@
 <vertical id="management-root" spacing="1" pad="0" horizontal-fit="Unconstrained" vertical-fit="Unconstrained">
   <button text="返回 Mod 列表" on-click="back-to-mods" preferred-height="6" min-height="6"/>
   <horizontal id="management-tabs" spacing="1" preferred-height="7" min-height="7" horizontal-fit="Unconstrained">
-    <button text="账号" on-click="account-page" preferred-width="20" min-width="0" flexible-width="1"/>
-    <button text="弹幕" on-click="messages-page" preferred-width="20" min-width="0" flexible-width="1"/>
-    <button text="快捷回复" on-click="presets-page" preferred-width="24" min-width="0" flexible-width="1"/>
+    <button text="账号" on-click="account-page" preferred-width="15" min-width="0" flexible-width="1"/>
+    <button text="弹幕" on-click="messages-page" preferred-width="15" min-width="0" flexible-width="1"/>
+    <button text="快捷回复" on-click="presets-page" preferred-width="20" min-width="0" flexible-width="1"/>
+    <button text="位置" on-click="placement-page" preferred-width="15" min-width="0" flexible-width="1"/>
   </horizontal>
   <vertical id="account-page" spacing="1" horizontal-fit="Unconstrained" vertical-fit="Unconstrained">
     <text id="current-user-info" text="~account-info" font-size="2.8" align="Left" preferred-height="17" min-height="17"/>
@@ -18,7 +19,9 @@
   </vertical>
   <vertical id="messages-page" spacing="1" horizontal-fit="Unconstrained" vertical-fit="Unconstrained">
     <toggle-setting text="打歌时显示弹幕" value="show-during-gameplay" apply-on-change="true" preferred-height="7"/>
-    <text id="management-history" text="" font-size="2.5" align="Left" preferred-height="21" min-height="21"/>
+    <vertical id="history-rows" spacing="0.5" preferred-height="21" min-height="21" horizontal-fit="Unconstrained" vertical-fit="Unconstrained">
+      <text id="history-line" text="" font-size="2.5" align="TopLeft" preferred-height="6"/>
+    </vertical>
     <string-setting text="编辑草稿" value="draft" apply-on-change="true" bind-value="true" preferred-height="8"/>
     <text text="~draft-preview" font-size="2.4" preferred-height="7"/>
     <horizontal id="message-actions" spacing="1" preferred-height="7" horizontal-fit="Unconstrained">
@@ -28,12 +31,22 @@
     </horizontal>
     <text text="~send-feedback" font-size="2.4" preferred-height="7"/>
   </vertical>
-  <vertical id="presets-page" spacing="2" horizontal-fit="Unconstrained" vertical-fit="Unconstrained">
-    <text text="快捷回复" font-size="3" preferred-height="5"/>
-    <string-setting text="回复 1" value="preset-one" apply-on-change="true" preferred-height="8"/>
-    <string-setting text="回复 2" value="preset-two" apply-on-change="true" preferred-height="8"/>
-    <string-setting text="回复 3" value="preset-three" apply-on-change="true" preferred-height="8"/>
-    <button text="保存快捷回复" on-click="save-replies" preferred-height="7"/>
-    <text text="暂停或选歌时，选择快捷回复后点击发送。" font-size="2.4" preferred-height="8"/>
+  <vertical id="presets-page" spacing="1" horizontal-fit="Unconstrained" vertical-fit="Unconstrained">
+    <list id="preset-list" list-style="Simple" cell-size="7" visible-cells="3" show-scrollbar="true" select-cell="edit-preset"/>
+    <text id="no-saved-presets" text="暂无预设，点击新增" font-size="3" preferred-height="21"/>
+    <string-setting text="预设内容" value="preset-draft" apply-on-change="true" bind-value="true" preferred-height="8"/>
+    <horizontal id="preset-actions" spacing="1" preferred-height="7" horizontal-fit="Unconstrained">
+      <button text="新增" on-click="new-preset" preferred-width="16" min-width="0" flexible-width="1"/>
+      <button text="~save-preset-label" on-click="save-preset" interactable="~can-save-preset" preferred-width="24" min-width="0" flexible-width="1"/>
+      <button text="删除" on-click="delete-preset" interactable="~can-delete-preset" preferred-width="16" min-width="0" flexible-width="1"/>
+    </horizontal>
+    <text text="~preset-feedback" font-size="2.4" preferred-height="7"/>
+  </vertical>
+  <vertical id="placement-page" spacing="2" horizontal-fit="Unconstrained" vertical-fit="Unconstrained">
+    <slider-setting text="距离（米）" value="panel-distance" min="1" max="12" increment="0.1" apply-on-change="true" bind-value="true" preferred-height="8"/>
+    <slider-setting text="左右（度）" value="panel-angle" min="-180" max="180" increment="2" apply-on-change="true" bind-value="true" preferred-height="8"/>
+    <slider-setting text="高度（米）" value="panel-height" min="0.5" max="5" increment="0.1" apply-on-change="true" bind-value="true" preferred-height="8"/>
+    <button text="重置位置" on-click="reset-placement" preferred-height="7"/>
+    <text text="拖动弹幕框顶部也可移动，位置会自动保存。" font-size="2.4" preferred-height="8"/>
   </vertical>
 </vertical>

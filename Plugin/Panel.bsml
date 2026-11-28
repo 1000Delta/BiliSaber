@@ -1,15 +1,24 @@
-<vertical spacing="1" pad="3">
-  <text id="heading" text="BiliSaber · 直播弹幕" font-size="4"/>
-  <text id="chat" text="" font-size="3.5" align="Left" preferred-height="37"/>
-  <text id="notice" text="" font-size="2.5"/>
-  <vertical id="editor" spacing="1">
-    <horizontal spacing="1">
-      <button text="~reply-one" on-click="reply-one" font-size="2.5"/>
-      <button text="~reply-two" on-click="reply-two" font-size="2.5"/>
-      <button text="~reply-three" on-click="reply-three" font-size="2.5"/>
+<vertical id="chat-root" pad="3" horizontal-fit="Unconstrained" vertical-fit="Unconstrained">
+  <vertical id="feed" spacing="1" horizontal-fit="Unconstrained" vertical-fit="Unconstrained">
+    <vertical id="chat-rows" spacing="0.3" flexible-height="1" flexible-width="1" horizontal-fit="Unconstrained" vertical-fit="Unconstrained">
+      <text id="chat-line" text="" font-size="3.5" align="TopLeft" preferred-height="5.4"/>
+    </vertical>
+    <button id="reply-button" text="回复" on-click="open-reply" preferred-width="26" preferred-height="7" min-height="7"/>
+  </vertical>
+  <vertical id="composer" spacing="1" horizontal-fit="Unconstrained" vertical-fit="Unconstrained">
+    <horizontal spacing="1" preferred-height="7" horizontal-fit="Unconstrained">
+      <button text="返回弹幕" on-click="close-reply" preferred-width="25" preferred-height="7"/>
+      <text text="快捷回复" font-size="3" align="Center" flexible-width="1"/>
     </horizontal>
-    <string-setting text="编辑草稿" value="draft" apply-on-change="true" bind-value="true"/>
-    <text id="draft-preview" text="" font-size="3"/>
-    <horizontal><button text="发送弹幕" on-click="send" interactable="~can-send"/><button text="清空草稿" on-click="clear"/></horizontal>
+    <list id="reply-list" list-style="Simple" cell-size="7" visible-cells="3" show-scrollbar="true" select-cell="choose-reply"/>
+    <text id="no-presets" text="暂无预设，可直接输入" font-size="3" preferred-height="21"/>
+    <string-setting id="reply-input" text="手动输入" value="draft" apply-on-change="true" bind-value="true" preferred-height="8"/>
+    <text id="draft-preview" text="~draft-preview" font-size="2.8" preferred-height="8"/>
+    <text id="notice" text="~send-feedback" font-size="2.5" preferred-height="7"/>
+    <horizontal spacing="1" preferred-height="7" horizontal-fit="Unconstrained">
+      <button text="发送" on-click="send" interactable="~can-send"/>
+      <button text="粘贴" on-click="paste"/>
+      <button text="清空" on-click="clear"/>
+    </horizontal>
   </vertical>
 </vertical>

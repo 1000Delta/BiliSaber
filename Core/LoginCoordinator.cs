@@ -80,10 +80,23 @@ public sealed class LoginCoordinator
     }
     public void CancelLogin() { lock(gate) { qrLoginActive=false; matrix=null; try { operation?.Cancel(); } catch(ObjectDisposedException) { } } }
     public void Logout()=>Begin(async ct=>{ await Controller.StopAsync().ConfigureAwait(false); api.ClearCookies(); store.Delete(); legacy?.Delete(); SetStatus("已退出账号"); });
-    public void SaveReplies(string[] replies)
+    public bool SaveReplies(string[] replies)
     {
-        try { Directory.CreateDirectory(directory); File.WriteAllText(Path.Combine(directory,"replies.json"),JsonConvert.SerializeObject(replies)); Controller.SetQuickReplies(replies); SetStatus("快捷回复已保存"); }
-        catch(Exception ex) when(ex is IOException or UnauthorizedAccessException) { SetStatus("快捷回复保存失败"); }
+        string path = Path.Combine(directory, "replies.json");
+        string temp = path + ".tmp";
+        try
+        {
+            Directory.CreateDirectory(directory);
+            File.WriteAllText(temp, JsonConvert.SerializeObject(replies));
+            if (File.Exists(path)) File.Replace(temp, path, null);
+            else File.Move(temp, path);
+            Controller.SetQuickReplies(replies);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
     }
     public async Task DisposeAsync()
     {

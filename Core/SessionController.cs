@@ -29,7 +29,7 @@ public sealed class SessionController
         Changed?.Invoke(snapshot);
     }
     public void SetDraft(string text) => Update(s => s.Draft = text.Length <= 1000 ? text : text.Substring(0,1000));
-    public void SetQuickReplies(string[] replies) => Update(s => s.QuickReplies = replies.Where(t => !string.IsNullOrWhiteSpace(t)).Take(3).ToArray());
+    public void SetQuickReplies(string[] replies) => Update(s => s.QuickReplies = replies.Where(t => !string.IsNullOrWhiteSpace(t)).ToArray());
     public async Task StartAsync(CancellationToken ct = default)
     {
         await StopAsync();

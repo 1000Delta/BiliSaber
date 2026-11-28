@@ -36,6 +36,11 @@ Check(!MirrorQrVisibility.ShouldShow(true,true,false,true,false),"Gameplay hides
 foreach(string status in new[]{"Unknown","Offline","Round","NoRoom"}) Check(!new StateSnapshot{SignedIn=true,RoomId=123,LiveStatus=status}.PanelVisible,"Hidden: "+status);
 Check(!new StateSnapshot{SignedIn=false,RoomId=123,LiveStatus="Live"}.PanelVisible,"Signed-out panel hidden");
 Check(new StateSnapshot{SignedIn=true,RoomId=123,LiveStatus="Live"}.PanelVisible,"Live panel visible even without messages");
+Check(DanmakuColor.Hue(42,"原昵称")==DanmakuColor.Hue(42,"新昵称")&&
+    DanmakuColor.Hue(42,"同名")!=DanmakuColor.Hue(43,"同名"),
+    "Danmaku colors follow the UID even when nicknames change or match");
+Check(DanmakuColor.Hue(0,"观众甲")!=DanmakuColor.Hue(0,"观众乙"),
+    "Danmaku without a UID fall back to a stable nickname color");
 
 string key=WbiSigning.Mixin("https://i0.hdslb.com/bfs/wbi/7cd084941338484aae1ad9425b84077c.png","https://i0.hdslb.com/bfs/wbi/4932caff0ff746eab6f01bf08b70ac45.png");
 Check(key=="ea1db124af3c7062474693fa704f4ff8","WBI key fixture");
@@ -104,13 +109,24 @@ try
     var coordinator=new LoginCoordinator(directory,null,new BiliApi(new FakeApi())); coordinator.Restore();
     for(int i=0;i<50&&coordinator.Busy;i++) await Task.Delay(20);
     Check(!coordinator.Busy&&!coordinator.Controller.Snapshot.SignedIn&&coordinator.Matrix==null&&!coordinator.IsQrLoginActive,"No saved session is ready without an automatic QR overlay");
-    coordinator.SaveReplies(new[]{"一","二","三"}); Check(coordinator.Controller.Snapshot.QuickReplies[1]=="二","Game management quick replies persist directly");
-    await coordinator.DisposeAsync(); File.Delete(Path.Combine(directory,"replies.json"));
+    var originalPresets=new[]{"一","二","三","四","五"};
+    Check(coordinator.SaveReplies(originalPresets)&&coordinator.Controller.Snapshot.QuickReplies.SequenceEqual(originalPresets),
+        "The preset list keeps more than three replies");
+    var editedPresets=new[]{"一","改过的回复","四","五"};
+    Check(coordinator.SaveReplies(editedPresets),"Preset edits replace the existing file");
+    await coordinator.DisposeAsync();
     async Task WaitUntil(Func<bool> condition)
     {
         for(int i=0;i<200&&!condition();i++) await Task.Delay(10);
         if(!condition()) throw new Exception("Login lifecycle fixture timed out");
     }
+    var restoredPresets=new LoginCoordinator(directory,null,new BiliApi(new FakeApi()));
+    restoredPresets.Restore();
+    await WaitUntil(()=>!restoredPresets.Busy);
+    Check(restoredPresets.Controller.Snapshot.QuickReplies.SequenceEqual(editedPresets),
+        "Edited and deleted presets survive a restart in the saved order");
+    await restoredPresets.DisposeAsync();
+    File.Delete(Path.Combine(directory,"replies.json"));
     var waiting=new LoginCoordinator(directory,null,new BiliApi(new QrApi(86101)));
     waiting.StartQrLogin(); await WaitUntil(()=>waiting.Matrix!=null);
     Check(waiting.IsQrLoginActive&&waiting.Busy,"Explicit login owns a live QR session");

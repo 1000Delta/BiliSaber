@@ -23,4 +23,4 @@ foreach($name in 'BiliSaber.Companion.deps.json','BiliSaber.Companion.dll','Bili
     if(Test-Path -LiteralPath $legacyFile) { Remove-Item -LiteralPath $legacyFile -Force; Write-Output "Removed obsolete companion file: $name" }
 }
 if((Test-Path -LiteralPath $legacyRoot) -and @(Get-ChildItem -LiteralPath $legacyRoot -Force).Count -eq 0) { Remove-Item -LiteralPath $legacyRoot }
-Write-Output "Installed and verified single-plugin BiliSaber 0.3.3: $destination"
+Write-Output "Installed and verified single-plugin BiliSaber 0.3.7: $destination"

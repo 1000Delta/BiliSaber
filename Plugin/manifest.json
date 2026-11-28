@@ -1,6 +1,6 @@
 {
   "$schema":"https://raw.githubusercontent.com/bsmg/BSIPA-MetadataFileSchema/master/Schema.json",
-  "id":"BiliSaber", "name":"BiliSaber", "author":"1000Delta", "version":"0.3.3",
+  "id":"BiliSaber", "name":"BiliSaber", "author":"1000Delta", "version":"0.3.7",
   "gameVersion":"1.40.8",
   "description":"Bilibili live chat managed from the main menu Mods list. Game UI controls login; the mirror only displays the temporary QR code.",
   "dependsOn":{"BSIPA":"^4.3.5","BeatSaberMarkupLanguage":"^1.12.0"},

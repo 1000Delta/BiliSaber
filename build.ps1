@@ -37,7 +37,7 @@ $stage=Join-Path $PSScriptRoot 'dist\single-plugin\Plugins'
 New-Item -ItemType Directory -Path $stage -Force | Out-Null
 Copy-Item -LiteralPath $plugin -Destination (Join-Path $stage 'BiliSaber.dll') -Force
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'THIRD-PARTY-NOTICES.txt') -Destination (Join-Path $stage 'BiliSaber.NOTICES.txt') -Force
-$zip=Join-Path $PSScriptRoot "dist\BiliSaber-$($manifest.version)-alpha-bs$($manifest.gameVersion).zip"
+$zip=Join-Path $PSScriptRoot "dist\BiliSaber-$($manifest.version)-bs$($manifest.gameVersion).zip"
 Compress-Archive -LiteralPath $stage -DestinationPath $zip -Force
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $archive=[IO.Compression.ZipFile]::OpenRead($zip)
