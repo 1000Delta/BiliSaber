@@ -63,6 +63,7 @@ internal sealed class ChatPanel:MonoBehaviour,INotifyPropertyChanged
     private string sendNotice="";
     private string displayedDraft="";
     private Task<SendResult>? sendTask;
+    private CancellationTokenSource? songAnnouncement;
     private float nextTick;
     private Texture2D? qrTexture;
     private bool[][]? currentMatrix;
@@ -415,6 +416,25 @@ internal sealed class ChatPanel:MonoBehaviour,INotifyPropertyChanged
         string gameRoot=Path.GetFullPath(Path.Combine(Application.dataPath,".."));
         account=new LoginCoordinator(Path.Combine(gameRoot,"UserData","BiliSaber"),Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"BiliSaber"));
         account.Restore(); SceneManager.sceneLoaded+=SceneLoaded; SceneManager.sceneUnloaded+=SceneUnloaded;
+        SongStartPatch.SongStarted += AnnounceSong;
+    }
+    private async void AnnounceSong(string songName, string levelId)
+    {
+        songAnnouncement?.Cancel();
+        using var request = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
+        songAnnouncement = request;
+        try
+        {
+            var result = await Task.Run(() => account.Controller.AnnounceSongAsync(songName, levelId, request.Token));
+            if (result != null && result.Status != "Confirmed" && !request.IsCancellationRequested)
+                Plugin.Log.Warn("BiliSaber 歌曲播报：" + result.Text);
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception ex) { Plugin.Log.Warn("BiliSaber 歌曲播报失败：" + ex.GetType().Name); }
+        finally
+        {
+            if (ReferenceEquals(songAnnouncement, request)) songAnnouncement = null;
+        }
     }
     private void SceneLoaded(Scene scene,LoadSceneMode mode)
     {
@@ -638,6 +658,7 @@ internal sealed class ChatPanel:MonoBehaviour,INotifyPropertyChanged
     private async void OnDestroy()
     {
         FlushPlacement();
+        SongStartPatch.SongStarted -= AnnounceSong;
         SceneManager.sceneLoaded-=SceneLoaded; SceneManager.sceneUnloaded-=SceneUnloaded; lifetime.Cancel(); SetManagementVisible(false);
         if(menuButton!=null) MenuButtons.Instance.UnregisterButton(menuButton);
         if(management!=null) UnityEngine.Object.Destroy(management.gameObject);

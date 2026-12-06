@@ -22,6 +22,16 @@ void Check(bool value,string name) { if(!value) throw new Exception(name); passe
 void Bad(Action action,string name) { try { action(); } catch(InvalidDataException) { Check(true,name); return; } throw new Exception(name); }
 Check(SessionController.PollInterval==TimeSpan.FromSeconds(60),"Offline polling interval is exactly 60 seconds");
 Check(DanmakuProtocol.RequestedVersion==2,"Game requests zlib protocol without external Brotli runtime");
+const string songHash = "0123456789ABCDEF0123456789ABCDEF01234567";
+Check(SongAnnouncement.GetHash("custom_level_" + songHash) == songHash &&
+    SongAnnouncement.GetHash("custom_level_" + songHash + " WIP") == songHash, "Custom level IDs yield the exact BeatSaver hash");
+Check(SongAnnouncement.GetHash("OSTLevel") == null &&
+    SongAnnouncement.GetHash("custom_level_" + songHash + "x") == null, "Official and malformed level IDs skip BeatSaver");
+Check(SongAnnouncement.Format("  新\n歌  ", "ABC12") == "[!bsr abc12] 新 歌" &&
+    SongAnnouncement.Format("官方谱面", null) == "官方谱面", "Song announcements include the map key when available");
+var longAnnouncement = SongAnnouncement.Format("123456😀很长的歌名", "abcde");
+Check(longAnnouncement == "[!bsr abcde] 123456…" && longAnnouncement.Length <= 20,
+    "Long titles fit one danmaku and preserve the map key and Unicode characters");
 var shownUser=AccountPresentation.Format(new StateSnapshot{SignedIn=true,DisplayName="测试昵称",UserId=42,RoomId=123,LiveStatus="Live"});
 Check(shownUser.Contains("昵称：测试昵称")&&shownUser.Contains("UID：42"),"Signed-in account page shows current nickname and UID");
 Check(shownUser.Contains("直播间：123")&&shownUser.Contains("状态：直播中"),"Signed-in account page shows room and live state");
@@ -78,7 +88,8 @@ var early=new SendReceiptTracker(123,42,"你好",10000); early.Observe(Echo(),10
 var noEcho=new SendReceiptTracker(123,42,"你好",10000); noEcho.Accept(""); Check(!noEcho.Completion.Task.IsCompleted,"HTTP acceptance alone never confirms send"); noEcho.Observe(Echo(id:""),10100); Check(noEcho.Completion.Task.IsCompletedSuccessfully,"UID/text/time fallback");
 var late=new SendReceiptTracker(123,42,"你好",10000); late.Accept(""); late.Observe(Echo(stamp:30000),30000); Check(!late.Completion.Task.IsCompleted,"Late broadcast rejected");
 
-using(var api=new BiliApi(new FakeApi()))
+var fakeApi = new FakeApi();
+using(var api=new BiliApi(fakeApi))
 {
     var controller=new SessionController(api);
     try
@@ -87,6 +98,26 @@ using(var api=new BiliApi(new FakeApi()))
         Check(snapshot.SignedIn&&snapshot.RoomId==123&&snapshot.LiveStatus=="Offline"&&!snapshot.PanelVisible,"Direct in-process login discovers own offline room");
         controller.SetDraft("中文草稿"); Check(controller.Snapshot.Draft=="中文草稿"&&controller.Snapshot.Revision>snapshot.Revision,"Draft changes synchronously without IPC race");
         var rejected=await controller.SendAsync(new SendRequest{RequestId=Guid.NewGuid().ToString(),Text="你好"},default); Check(rejected.Status=="Rejected","Offline send rejected before HTTP");
+        Check(await controller.AnnounceSongAsync("新歌", "custom_level_" + songHash, default) == null &&
+            controller.Snapshot.Draft == "中文草稿", "An offline song start skips network and keeps the manual draft");
+        // Simulate a live room and its echo without opening a real Bilibili WebSocket.
+        var state = (StateSnapshot)typeof(SessionController).GetField("state", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(controller)!;
+        state.LiveStatus = "Live";
+        state.Connected = true;
+        api.Cookies.Add(new Cookie("bili_jct", "fixture", "/", ".bilibili.com"));
+        fakeApi.ObserveSend = async request =>
+        {
+            var form = WebUtility.UrlDecode(await request.Content!.ReadAsStringAsync());
+            Check(form.Split('&').Contains("msg=官方谱面") && controller.Snapshot.Draft == "中文草稿",
+                "An automatic announcement posts to chat without taking over the draft");
+            controller.SetDraft("官方谱面");
+            var receipt = (SendReceiptTracker)typeof(SessionController).GetField("receipt", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(controller)!;
+            var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            receipt.Observe(Echo(text: "官方谱面", stamp: now, id: ""), now);
+        };
+        var announcement = await controller.AnnounceSongAsync("官方谱面", "OSTLevel", default);
+        Check(announcement?.Status == "Confirmed" && controller.Snapshot.Draft == "官方谱面",
+            "A confirmed announcement leaves a matching manual draft intact");
         await controller.StopAsync(); Check(!controller.Snapshot.SignedIn&&controller.Snapshot.Draft=="","Logout clears UI state");
     }
     finally { await controller.DisposeAsync(); }
@@ -215,15 +246,22 @@ catch(Exception ex) { Console.Error.WriteLine("FAIL "+ex); Environment.ExitCode=
 
 sealed class FakeApi:HttpMessageHandler
 {
-    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken ct)
+    public Func<HttpRequestMessage, Task>? ObserveSend { get; set; }
+
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken ct)
     {
+        if (request.RequestUri!.AbsolutePath == "/msg/send" && ObserveSend != null)
+        {
+            await ObserveSend(request);
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{\"code\":0}") };
+        }
         string data=request.RequestUri!.AbsolutePath switch {
             "/x/web-interface/nav"=>"{\"isLogin\":true,\"mid\":42,\"uname\":\"测试账号\"}",
             "/room/v1/Room/getRoomInfoOld"=>"{\"roomStatus\":1,\"roomid\":123}",
             "/room/v1/Room/get_info"=>"{\"room_id\":123,\"live_status\":0}",
             _=>throw new Exception("Unexpected HTTP request")
         };
-        return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK){Content=new StringContent("{\"code\":0,\"data\":"+data+"}",Encoding.UTF8,"application/json")});
+        return new HttpResponseMessage(HttpStatusCode.OK){Content=new StringContent("{\"code\":0,\"data\":"+data+"}",Encoding.UTF8,"application/json")};
     }
 }
 

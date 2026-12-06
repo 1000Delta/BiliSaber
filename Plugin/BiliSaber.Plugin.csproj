@@ -18,6 +18,9 @@
     <Reference Include="Newtonsoft.Json"><HintPath>$(GameDir)\Libs\Newtonsoft.Json.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="0Harmony"><HintPath>$(GameDir)\Libs\0Harmony.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Main"><HintPath>$(GameDir)\Beat Saber_Data\Managed\Main.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BGLib.AppFlow"><HintPath>$(GameDir)\Beat Saber_Data\Managed\BGLib.AppFlow.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BGLib.UnityExtension"><HintPath>$(GameDir)\Beat Saber_Data\Managed\BGLib.UnityExtension.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="DataModels"><HintPath>$(GameDir)\Beat Saber_Data\Managed\DataModels.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="GameplayCore"><HintPath>$(GameDir)\Beat Saber_Data\Managed\GameplayCore.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Core"><HintPath>$(GameDir)\Beat Saber_Data\Managed\Core.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="HMLib"><HintPath>$(GameDir)\Beat Saber_Data\Managed\HMLib.dll</HintPath><Private>false</Private></Reference>

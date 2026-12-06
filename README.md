@@ -22,6 +22,8 @@ Beat Saber 1.40.8 的 B站直播弹幕插件，当前版本为 **0.3.7**。从�
 
 弹幕框底部的“回复”会打开输入界面。选择预设只会填入草稿，也可以手动输入或粘贴，再点击发送。在 **Mods → BiliSaber → 快捷回复** 可新增、编辑、删除预设。旧版保存在 `replies.json` 的预设会自动加载。
 
+连接本人直播间后，从菜单开始打歌会自动发送一条 `[!bsr 12345] 歌名` 格式的弹幕。暂停、继续和重试时不会重复播报。自定义谱面按哈希优先查询已安装的 SongDetailsCache，缓存未命中时查询 BeatSaver，查不到编号时只发送歌名。歌名过长时会缩短，以便在一条弹幕里保留编号。
+
 ## GitHub Actions 打包
 
 在 **Actions → Package BiliSaber → Run workflow** 手动运行。工作流用固定版本的 Beat Saber 1.40.8 编译引用、BSIPA 和 BSML 构建并运行检查。从 **Artifacts** 下载 ZIP 和 SHA-256 校验文件。归档里只有插件 DLL 和第三方声明文件。
